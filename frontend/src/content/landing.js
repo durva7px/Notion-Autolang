@@ -7,21 +7,33 @@ import technologistAlt from '../assets/icons/technologist-alt.png'
 import demoVideo from '../assets/demo/autolang-demo-light.mp4'
 import demoPoster from '../assets/demo/autolang-demo-light-poster.jpg'
 
-// Absolute (/#…) so they also work from other pages such as /faq.
+export const chromeWebStoreUrl = 'https://chromewebstore.google.com/detail/nnmaabjpgbadihiihdillmfnefjdfheh'
+
+// Extension goes to the Chrome Web Store; the rest are home-page sections,
+// absolute (/#…) so they also work from other pages such as /faq.
 export const navLinks = [
-  { label: 'About Us', href: '/#about' },
+  { label: 'Extension', href: chromeWebStoreUrl, external: true },
   { label: 'Demo', href: '/#demo' },
   { label: 'Playground', href: '/#playground' },
 ]
 
 export const faqLink = { label: 'FAQ', href: '/faq' }
 
+export const blogLink = { label: 'Blog', href: '/blog' }
+
 export const githubLinks = {
   repo: 'https://github.com/durva7px/Notion-Autolang',
   profile: 'https://github.com/durva7px',
 }
 
-export const chromeWebStoreUrl = 'https://chromewebstore.google.com/detail/nnmaabjpgbadihiihdillmfnefjdfheh'
+// The header's Resources menu (issue #20).
+export const resourceLinks = [
+  { label: 'About Us', href: '/#about' },
+  { label: 'GitHub Repository', href: githubLinks.repo, external: true },
+  { label: 'Developer Connect', href: githubLinks.profile, external: true },
+  { label: 'Issues', href: `${githubLinks.repo}/issues`, external: true },
+  { label: 'Privacy Policy', href: '/privacy' },
+]
 
 export const hero = {
   headingLines: ['You write code.', 'We get the'],
@@ -55,6 +67,8 @@ export const steps = [
     icon: gear,
     description: 'Add AutoLang to Chrome from the Chrome Web Store and pin it to your toolbar.',
     href: chromeWebStoreUrl,
+    // Makes it clear the card itself is the download link.
+    hint: '(click to download)',
   },
   {
     number: '02',

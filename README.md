@@ -95,7 +95,7 @@ More detail: [extension/README.md](extension/README.md).
 npm run dev --prefix frontend
 ```
 
-It runs on <http://localhost:5173>. Its **Try again** link (shown after a failed Notion sign-in) uses the local backend unless `VITE_API_URL` is set. Signing in itself happens from the extension. It has a FAQ page at `/faq`; `frontend/vercel.json` sends every path to the app so `/faq` also works when deployed. The demo video in its "See how it works!" section is rendered from `demo-video/` (see its README).
+It runs on <http://localhost:5173>. Its **Try again** link (shown after a failed Notion sign-in) uses the local backend unless `VITE_API_URL` is set. Signing in itself happens from the extension. It has a FAQ page at `/faq` and a blog at `/blog`; `frontend/vercel.json` sends every path to the app so these also work when deployed. To write a blog post, add a Markdown file to `frontend/src/content/blog/` with a `title`, `date` and `summary` header (see `frontend/src/lib/blog.js`; `draft: true` keeps it off the site). The demo video in its "See how it works!" section is rendered from `demo-video/` (see its README).
 
 ## Tests
 

@@ -12,7 +12,8 @@ html {
 
 @media (max-width: 900px) {
   html {
-    --header-offset: 128px;
+    /* The header is two rows on phones, three when Resources wraps (about 148px). */
+    --header-offset: 164px;
   }
 }
 

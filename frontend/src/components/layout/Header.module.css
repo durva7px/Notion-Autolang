@@ -6,10 +6,19 @@
   background: rgba(255, 255, 255, 0.9);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: box-shadow var(--motion-duration) var(--motion-ease);
+  transition:
+    box-shadow var(--motion-duration) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-ease);
 }
 
+/*
+ * Once scrolled, the bar slims by sliding up over its own top padding.
+ * A transform doesn't change the page's layout. Shrinking the padding did:
+ * near the top that moved the page by 20px, which flipped data-scrolled
+ * back and forth, so the bar jittered (issue #20).
+ */
 .bar[data-scrolled='true'] {
+  transform: translateY(-20px);
   box-shadow:
     0 1px 0 var(--color-card-border),
     0 8px 24px rgba(0, 0, 0, 0.06);
@@ -22,32 +31,99 @@
   max-width: var(--page-max);
   margin: 0 auto;
   padding: 34px 42px 14px 27px;
-  transition: padding var(--motion-duration) var(--motion-ease);
-}
-
-/* Slimmer once the page scrolls, so it takes less room. */
-.bar[data-scrolled='true'] .header {
-  padding-top: 14px;
 }
 
 .nav {
   display: flex;
+  align-items: center;
   gap: 33px;
   margin-left: 45px; /* the design sits the nav slightly right of center */
 }
 
 .link {
   font-size: 21px;
+  white-space: nowrap;
   color: var(--color-ink);
   transition: color var(--motion-duration-fast) var(--motion-ease);
 }
 
-.link:hover {
+/* Hover, and the page or home-page section you're on (issue #20). */
+.link:hover,
+.link[aria-current] {
   color: var(--color-accent-magenta);
 }
 
 .end {
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Resources dropdown (issue #20). */
+.resources {
+  position: relative;
+}
+
+.resourcesButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.resourcesButton[aria-expanded='true'] {
+  color: var(--color-accent-magenta);
+}
+
+.caret {
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--motion-duration-fast) var(--motion-ease);
+}
+
+.resourcesButton[aria-expanded='true'] .caret {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 60;
+  min-width: 210px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--color-bg);
+  border: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-toolbar);
+  transform: translateX(-50%);
+}
+
+.menuLink {
+  display: block;
+  padding: 10px 14px;
+  font-size: 17px;
+  white-space: nowrap;
+  color: var(--color-ink);
+  transition:
+    color var(--motion-duration-fast) var(--motion-ease),
+    background-color var(--motion-duration-fast) var(--motion-ease);
+}
+
+.menuLink:hover,
+.menuLink:focus-visible {
+  color: var(--color-accent-magenta);
+  background: var(--color-surface-soft);
 }
 
 @media (max-width: 900px) {
@@ -57,16 +133,28 @@
     padding: 16px var(--page-gutter) 14px;
   }
 
-  .bar[data-scrolled='true'] .header {
-    padding-top: 10px;
+  .bar[data-scrolled='true'] {
+    transform: translateY(-6px);
   }
 
   .nav {
     grid-column: 1 / -1;
     grid-row: 2;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 24px;
+    gap: 6px 16px;
     margin-left: 0;
+  }
+
+  .end {
+    gap: 16px;
+  }
+
+  /* Open toward the left: on phones the button sits near the right edge. */
+  .menu {
+    left: auto;
+    right: 0;
+    transform: none;
   }
 
   .link {
@@ -77,7 +165,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bar,
-  .header {
+  .link,
+  .caret,
+  .menuLink {
     transition: none;
   }
 }

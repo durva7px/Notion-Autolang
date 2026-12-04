@@ -2,7 +2,9 @@
   position: relative;
   margin: 0 12px;
   min-height: 299px;
-  padding: 62px 45px 42px 68px;
+  /* The text starts below the toolbar (18px + 52px tall) with room to spare,
+     so the placeholder's first line isn't hidden behind it (issue #20). */
+  padding: 92px 45px 42px 68px;
   border-radius: 21px;
   background: var(--color-surface-code);
 }

@@ -7,7 +7,7 @@ npm test            # run once
 npm run test:watch  # re-run on save
 ```
 
-Stack: [vitest](https://vitest.dev) + [supertest](https://github.com/ladjs/supertest). 110 tests, 14 files. Frontend: 97 tests, 6 files ([see below](#frontend-frontendsrcapptestjsx)). Extension: 63 tests, 7 files ([see below](#extension-extensiontests)).
+Stack: [vitest](https://vitest.dev) + [supertest](https://github.com/ladjs/supertest). 110 tests, 14 files. Frontend: 157 tests, 9 files ([see below](#frontend-frontendsrcapptestjsx)). Extension: 63 tests, 7 files ([see below](#extension-extensiontests)).
 
 ## Seams under test
 
@@ -254,6 +254,8 @@ Run from `frontend/` with `npm test`. Stack: vitest + jsdom + Testing Library. E
 |---|---|
 | starts with downloading the extension, then connecting Notion from it | The steps are, in order: Download the extension, Connect Notion from the extension, Start writing code. |
 | links the download step to the Chrome Web Store listing in a new tab | Step 01 is a link to the store listing with `target="_blank"` and `rel="noopener noreferrer"`. |
+| says the download step can be clicked | Step 01's link contains "(click to download)", so it's clear the card is the download link. |
+| shows the click hint on the download step only | "(click to download)" appears once in How to Use. |
 | no longer sends people to Notion auth from the website | No step links to `/auth/notion`; connecting happens in the extension's popup. |
 
 ### Demo video
@@ -328,14 +330,25 @@ The menu's language list and the placeholder (`lib/placeholder.js`).
 
 ## Frontend: `frontend/src/Navigation.test.jsx`
 
-Header and footer, checked on `/`, `/faq` and `/privacy`. `fetch` is stubbed because the landing page's playground calls the backend.
+Header and footer, checked on `/`, `/faq`, `/privacy` and `/blog`. `fetch` is stubbed because the landing page's playground calls the backend.
 
 | Test | Checks |
 |---|---|
-| links to About Us, Demo and Playground sections of the home page | The main nav links to `/#about`, `/#demo` and `/#playground`, so they work from any page. |
+| links to the extension, then the Demo and Playground sections of the home page | The main nav's links are exactly Extension, Demo, Playground. **Extension** goes to the Chrome Web Store listing in a new tab; Demo and Playground go to `/#demo` and `/#playground`, so they work from any page. |
+| keeps About Us out of the navbar itself (it is under Resources) | No About Us link in the header until Resources is opened. |
+| links to the blog next to FAQ | A **Blog** link to `/blog`, on the right with FAQ. |
 | has FAQ where Account used to be | A FAQ link to `/faq`; no Account link. |
-| no longer shows Support or Resources | Neither link is in the header. |
-| stays flat at the top of the page and lifts off the content once scrolled | The sticky header's `data-scrolled` turns on after scrolling and off again at the top (it adds a shadow and slims the bar). |
+| no longer shows Support | No Support link in the header. |
+| has a Resources menu, closed until opened | A **Resources** button with `aria-expanded="false"`; its links aren't shown yet. |
+| opens with About Us, the repository, Developer Connect, Issues and the privacy policy | Issue #20. Clicking Resources sets `aria-expanded="true"` and shows a list named Resources with those five links, in that order. |
+| opens GitHub links in a new tab and the privacy policy in place | Repository, profile and `<repo>/issues` get `target=_blank` and `rel=noopener`; `/privacy` and About Us (`/#about`) have no `target`. |
+| closes on a second click | `aria-expanded="false"` and the links are gone. |
+| closes on Escape and gives focus back to the button | Keyboard users land back on **Resources**. |
+| closes when you click elsewhere on the page | A `pointerdown` outside the menu closes it. |
+| marks the page you are on: {/faq → FAQ, /blog → Blog, /blog/some-post → Blog} | Issue #20. Exactly that link has `aria-current="page"`, which turns it magenta. |
+| marks nothing at the top of the home page | No link has `aria-current` before any section is in view. |
+| marks the home-page section you have scrolled to, and moves as you scroll | With `#demo` under the header, Demo gets `aria-current="location"`; once `#playground` is there instead, only Playground has it. |
+| stays flat at the top of the page and lifts off the content once scrolled | The sticky header's `data-scrolled` turns on after scrolling and off again at the top (it adds a shadow and slims the bar). The slimming is a CSS `transform`, so the page's layout doesn't move: changing the padding did, and near the top that flipped `data-scrolled` back and forth (issue #20's jitter). Checked in the browser, since jsdom has no layout. |
 | starts lifted when the page opens part-way down, e.g. at /#demo | Already scrolled on load gives `data-scrolled="true"`. |
 | scrolls to the section named in the link, e.g. /#demo from the FAQ | Opening `/#demo` scrolls the demo section into view once the page has rendered. |
 | links to the GitHub repository in a new tab | **GitHub Repository** goes to `github.com/durva7px/Notion-Autolang` with `target=_blank` and `rel=noopener`. |
@@ -354,6 +367,58 @@ Header and footer, checked on `/`, `/faq` and `/privacy`. `fetch` is stubbed bec
 | shows an answer when its question is opened | Clicking a question opens its `<details>`. |
 | gives every question a link-able anchor | Each question has a unique `id`, so `/faq#store-code` links straight to it. |
 | sets the browser tab title | The tab reads "FAQ · Notion AutoLang". |
+
+## Frontend: `frontend/src/pages/BlogPage.test.jsx`
+
+`/blog` and `/blog/<slug>`, rendered through `<App />`. The checks read the real posts in `content/blog/`, so adding or editing a post doesn't break them.
+
+| Test | Checks |
+|---|---|
+| has its own heading and title, not the landing page | `/blog` shows "Notes from building AutoLang", not How to Use; the tab reads "Blog · Notion AutoLang". |
+| lists every published post, newest first, with its date and summary | One list item per post in `posts` order, each linking to `/blog/<slug>`, with a `<time dateTime>` and the summary. There is at least one post. |
+| works with a trailing slash | `/blog/` gives the list. |
+| shows the post's title, date and body | An `<article>` with the title as `h1`, the date, one `h2` per `## ` line in the body; the tab reads "<title> · Notion AutoLang". |
+| links back to all posts | **← All posts** goes to `/blog` (checked with a trailing slash on the post address). |
+| says so when no post has that address | "Post not found" with a link to `/blog`, and no article. |
+| shows "Post not found" for a malformed address instead of crashing | A bad `%` escape in the slug doesn't throw. |
+
+## Frontend: `frontend/src/lib/blog.test.js`
+
+Reading post files (`parsePost`, `listPosts`, `formatPostDate`). Fixtures are strings in the test.
+
+| Test | Checks |
+|---|---|
+| reads the header and takes the slug from the file name | `title`, `date`, `summary`, `draft: false` and the body; `2026-12-04-fixing-sync-timeouts.md` → slug `fixing-sync-timeouts`. |
+| keeps colons inside a value and strips surrounding quotes | `title: "Why sync failed: a timeout story"`. |
+| reads draft: true | `draft` is `true`. |
+| works with Windows line endings | Files saved with CRLF line endings parse the same. |
+| names the file when a post has {no header, no title, a bad date} | The error names `broken-post.md` and the problem, so a broken post fails the build clearly. |
+| lists posts newest first | Sorted by `date`, descending. |
+| leaves drafts out | `draft: true` posts aren't listed (or reachable by address). |
+| refuses two posts with the same slug | Two files that differ only by date prefix throw. |
+| writes the date out in full, without shifting it by time zone | `2026-12-04` → "4 December 2026". |
+
+## Frontend: `frontend/src/lib/markdown.test.jsx`
+
+The blog's own Markdown renderer (`lib/markdown.jsx`), chosen over a library to keep dependencies out. It builds React elements, never `innerHTML`.
+
+| Test | Checks |
+|---|---|
+| turns # lines into headings of that level | `##` → `h2`, `###` → `h3`. |
+| joins lines into paragraphs, split by blank lines | Wrapped lines join with a space. |
+| keeps a fenced code block exactly as written, with its language | Text is untouched (no `*` formatting, `<script>` stays text); `data-language="python"`. |
+| handles a code block with no language and no closing fence | Runs to the end; no `data-language`. |
+| makes bulleted and numbered lists | `-`, `*` → `ul`; `1.` → `ol`; formatting inside items. |
+| makes quotes, which can hold other blocks | `>` lines become a `blockquote` with paragraphs and lists inside. |
+| makes a horizontal rule from --- | An `hr`. |
+| shows HTML in a post as text instead of running it | `<img onerror>` and `<b>` are text, not elements. |
+| makes bold, italic and inline code | `**`, `*`, `_`; nothing is formatted inside backticks. |
+| leaves underscores inside words alone | `SYNC_RETRY_DELAYS_MS` isn't italic. |
+| opens outside links in a new tab and keeps site links in place | `https:` links get `target=_blank` and `rel=noopener noreferrer`; `/faq` doesn't. |
+| allows formatting inside link text | `[**bold** link](/blog)`. |
+| refuses links that could run code | `javascript:` and `data:` links become plain text. |
+| shows images with their alt text | `![alt](/blog/popup.png)`. |
+| lets a backslash show a character as itself | `\*italic\*` stays literal. |
 
 ## Frontend: `frontend/src/pages/PrivacyPage.test.jsx`
 

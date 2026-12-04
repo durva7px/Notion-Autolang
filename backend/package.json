@@ -9,7 +9,8 @@
     "dev": "node --watch server.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "compare-detectors": "node scripts/compare-detectors.js"
+    "compare-detectors": "node scripts/compare-detectors.js",
+    "package:lambda": "node scripts/package-lambda.js"
   },
   "keywords": [],
   "author": "",

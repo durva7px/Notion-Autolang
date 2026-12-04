@@ -109,6 +109,16 @@ npm test --prefix frontend
 
 What each test checks: [backend/tests.md](backend/tests.md).
 
+## Deploy the backend to AWS Lambda
+
+```bash
+npm run package:lambda --prefix backend
+```
+
+This writes `backend/dist/autolang-backend.zip` (git-ignored). It copies the app's code, pins every dependency to the version installed in this repo, installs production dependencies, and checks that the handler loads. `backend/` is an npm workspace, so zipping the folder by hand would leave most packages out.
+
+Then, in the Lambda console (`ap-southeast-2`): open the function, **Upload from → .zip file**, choose the zip and **Save**. The handler is `lambda.handler` on Node.js 22. Check `GET <api-url>/health` afterwards; errors show in the function's CloudWatch logs.
+
 ## Known limitations
 
 - **7 days without use signs you out.** Each request renews the 7 days, so this only happens after a week of not using AutoLang. Then click **Connect Notion** again.

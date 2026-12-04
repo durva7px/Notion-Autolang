@@ -7,7 +7,7 @@ npm test            # run once
 npm run test:watch  # re-run on save
 ```
 
-Stack: [vitest](https://vitest.dev) + [supertest](https://github.com/ladjs/supertest). 118 tests, 15 files. Frontend: 97 tests, 6 files ([see below](#frontend-frontendsrcapptestjsx)). Extension: 63 tests, 7 files ([see below](#extension-extensiontests)).
+Stack: [vitest](https://vitest.dev) + [supertest](https://github.com/ladjs/supertest). 124 tests, 16 files. Frontend: 97 tests, 6 files ([see below](#frontend-frontendsrcapptestjsx)). Extension: 63 tests, 7 files ([see below](#extension-extensiontests)).
 
 ## Seams under test
 
@@ -192,6 +192,19 @@ Each test runs twice: with the in-memory store (local) and the DynamoDB store (L
 | signs you out after 7 days without using it | 7 days and a minute after signing in, with no requests, `/auth/status` says not connected. |
 | counts the 7 days from the last request, not from signing in | Connected 12 days after signing in (6 after the last request); signed out 7 days after that. |
 | sends the browser a renewed cookie that lasts 7 days from now | A request 3 days in gets a `Set-Cookie` expiring 7 days from that request (`rolling: true`). |
+
+## `tests/package-lambda.test.js`: the Lambda zip (`scripts/package-lambda.js`, `npm run package:lambda`)
+
+| Test | Checks |
+|---|---|
+| ships the app's code: top-level modules, routes/ and services/ | Exactly `app.js`, `config.js`, `lambda.js`, `server.js`, `routes/*`, `services/*`. |
+| never ships secrets, tests, tooling or earlier builds | `.env`, `.env.example`, `tests/`, `scripts/`, `tests.md` and `dist/` are left out. |
+| leaves package.json out, since the build writes its own pinned copy | Neither `package.json` nor `package-lock.json` is copied as-is. |
+| pins each dependency to the exact version installed (and tested) here | `^5.3.0` becomes the installed `5.3.2`. |
+| keeps ESM, and drops scripts and dev dependencies | `type: module` stays; `scripts` and `devDependencies` go. |
+| refuses to build when a dependency isn't installed, naming it | The error names the package and says to run `npm install`. |
+
+The build itself (npm install in `dist/lambda`, loading the handler, writing the zip) is checked by running it; see "Not covered".
 
 ## `tests/lambda.test.js`: Lambda handler (`lambda.js`)
 
@@ -475,6 +488,7 @@ To look at every popup state at once: `npm run preview:popup` in `extension/`, t
 ## Not covered by automated tests
 
 - **The real Notion OAuth round trip.** It needs a person to sign in on notion.com. To check it by hand, run `npm start`, open `http://localhost:3000`, click **Connect Notion**, approve, and land on the connected page.
+- **The Lambda zip end to end.** `npm run package:lambda` checks the handler loads before writing the zip. To check the zip itself, unzip it to a scratch folder and call `handler` with a `GET /health` event; it should return 200.
 - **Real AWS.** Tests use a fake DynamoDB and hand-built API Gateway events. After deploying, check `GET <invoke-url>/health`, then sign in and sync a page; errors show in the function's CloudWatch log group. The table key names (`id`, `blockId`) and the TTL attribute (`expires`) must match what's created in the console.
 - **`services/notion.js`** is a one-line wrapper around the SDK `Client`. The smoke test covers that it loads in Node.
 - **Detector accuracy.** That's measured, not asserted: `npm run compare-detectors` (built-in samples) or `npm run compare-detectors -- notion` (blocks on `NOTION_PAGE_ID`).

@@ -7,7 +7,7 @@ npm test            # run once
 npm run test:watch  # re-run on save
 ```
 
-Stack: [vitest](https://vitest.dev) + [supertest](https://github.com/ladjs/supertest). 110 tests, 14 files. Frontend: 137 tests, 9 files ([see below](#frontend-frontendsrcapptestjsx)). Extension: 63 tests, 7 files ([see below](#extension-extensiontests)).
+Stack: [vitest](https://vitest.dev) + [supertest](https://github.com/ladjs/supertest). 110 tests, 14 files. Frontend: 157 tests, 9 files ([see below](#frontend-frontendsrcapptestjsx)). Extension: 63 tests, 7 files ([see below](#extension-extensiontests)).
 
 ## Seams under test
 
@@ -254,6 +254,8 @@ Run from `frontend/` with `npm test`. Stack: vitest + jsdom + Testing Library. E
 |---|---|
 | starts with downloading the extension, then connecting Notion from it | The steps are, in order: Download the extension, Connect Notion from the extension, Start writing code. |
 | links the download step to the Chrome Web Store listing in a new tab | Step 01 is a link to the store listing with `target="_blank"` and `rel="noopener noreferrer"`. |
+| says the download step can be clicked | Step 01's link contains "(click to download)", so it's clear the card is the download link. |
+| shows the click hint on the download step only | "(click to download)" appears once in How to Use. |
 | no longer sends people to Notion auth from the website | No step links to `/auth/notion`; connecting happens in the extension's popup. |
 
 ### Demo video
@@ -332,11 +334,21 @@ Header and footer, checked on `/`, `/faq`, `/privacy` and `/blog`. `fetch` is st
 
 | Test | Checks |
 |---|---|
-| links to About Us, Demo and Playground sections of the home page | The main nav links to `/#about`, `/#demo` and `/#playground`, so they work from any page. |
+| links to the extension, then the Demo and Playground sections of the home page | The main nav's links are exactly Extension, Demo, Playground. **Extension** goes to the Chrome Web Store listing in a new tab; Demo and Playground go to `/#demo` and `/#playground`, so they work from any page. |
+| keeps About Us out of the navbar itself (it is under Resources) | No About Us link in the header until Resources is opened. |
 | links to the blog next to FAQ | A **Blog** link to `/blog`, on the right with FAQ. |
 | has FAQ where Account used to be | A FAQ link to `/faq`; no Account link. |
-| no longer shows Support or Resources | Neither link is in the header. |
-| stays flat at the top of the page and lifts off the content once scrolled | The sticky header's `data-scrolled` turns on after scrolling and off again at the top (it adds a shadow and slims the bar). |
+| no longer shows Support | No Support link in the header. |
+| has a Resources menu, closed until opened | A **Resources** button with `aria-expanded="false"`; its links aren't shown yet. |
+| opens with About Us, the repository, Developer Connect, Issues and the privacy policy | Issue #20. Clicking Resources sets `aria-expanded="true"` and shows a list named Resources with those five links, in that order. |
+| opens GitHub links in a new tab and the privacy policy in place | Repository, profile and `<repo>/issues` get `target=_blank` and `rel=noopener`; `/privacy` and About Us (`/#about`) have no `target`. |
+| closes on a second click | `aria-expanded="false"` and the links are gone. |
+| closes on Escape and gives focus back to the button | Keyboard users land back on **Resources**. |
+| closes when you click elsewhere on the page | A `pointerdown` outside the menu closes it. |
+| marks the page you are on: {/faq → FAQ, /blog → Blog, /blog/some-post → Blog} | Issue #20. Exactly that link has `aria-current="page"`, which turns it magenta. |
+| marks nothing at the top of the home page | No link has `aria-current` before any section is in view. |
+| marks the home-page section you have scrolled to, and moves as you scroll | With `#demo` under the header, Demo gets `aria-current="location"`; once `#playground` is there instead, only Playground has it. |
+| stays flat at the top of the page and lifts off the content once scrolled | The sticky header's `data-scrolled` turns on after scrolling and off again at the top (it adds a shadow and slims the bar). The slimming is a CSS `transform`, so the page's layout doesn't move: changing the padding did, and near the top that flipped `data-scrolled` back and forth (issue #20's jitter). Checked in the browser, since jsdom has no layout. |
 | starts lifted when the page opens part-way down, e.g. at /#demo | Already scrolled on load gives `data-scrolled="true"`. |
 | scrolls to the section named in the link, e.g. /#demo from the FAQ | Opening `/#demo` scrolls the demo section into view once the page has rendered. |
 | links to the GitHub repository in a new tab | **GitHub Repository** goes to `github.com/durva7px/Notion-Autolang` with `target=_blank` and `rel=noopener`. |

@@ -40,6 +40,21 @@ describe('How to Use', () => {
     expect(download).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
+  it('says the download step can be clicked', () => {
+    renderAt('/')
+
+    const download = within(document.getElementById('how-to-use')).getByRole('link', {
+      name: /Download the extension/i,
+    })
+    expect(within(download).getByText('(click to download)')).toBeInTheDocument()
+  })
+
+  it('shows the click hint on the download step only', () => {
+    renderAt('/')
+
+    expect(within(document.getElementById('how-to-use')).getAllByText('(click to download)')).toHaveLength(1)
+  })
+
   it('no longer sends people to Notion auth from the website', () => {
     renderAt('/')
 

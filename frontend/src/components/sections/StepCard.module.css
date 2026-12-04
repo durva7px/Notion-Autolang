@@ -46,6 +46,18 @@
   color: var(--color-ink-soft);
 }
 
+/* "(click to download)", on its own line under the title. */
+.hint {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--color-accent-magenta);
+}
+
 .description {
   margin-top: 4.5px;
   font-size: 15px;

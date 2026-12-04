@@ -16,6 +16,8 @@ export const navLinks = [
 
 export const faqLink = { label: 'FAQ', href: '/faq' }
 
+export const blogLink = { label: 'Blog', href: '/blog' }
+
 export const githubLinks = {
   repo: 'https://github.com/durva7px/Notion-Autolang',
   profile: 'https://github.com/durva7px',

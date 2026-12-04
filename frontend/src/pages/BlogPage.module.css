@@ -1,0 +1,293 @@
+/* Same hero as the FAQ page, so the blog feels like part of the site. */
+.hero {
+  padding: 140px var(--page-gutter) 70px;
+}
+
+.inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin-bottom: 18px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-magenta);
+}
+
+.heading {
+  display: grid;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+.lineOne {
+  color: var(--color-ink);
+}
+
+.lineTwo {
+  color: var(--color-ink-soft);
+}
+
+.dot {
+  color: var(--color-accent-magenta);
+}
+
+.intro {
+  max-width: 560px;
+  margin-top: 26px;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+}
+
+/* Post list: cards like the FAQ questions. */
+.list {
+  display: grid;
+  gap: 16px;
+  width: min(720px, calc(100% - 2 * var(--page-gutter)));
+  margin: 0 auto var(--section-space);
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  padding: 24px 26px;
+  border: 1px solid var(--color-card-border);
+  background: var(--color-bg);
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease),
+    box-shadow var(--motion-duration-fast) var(--motion-ease);
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--color-accent-magenta);
+  box-shadow: var(--shadow-toolbar);
+}
+
+.date {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-muted);
+}
+
+.title {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+/* The whole card is clickable through the title link. */
+.titleLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.titleLink:focus-visible {
+  outline: none;
+}
+
+.card:has(.titleLink:focus-visible) {
+  outline: 2px solid var(--color-accent-magenta);
+  outline-offset: 2px;
+}
+
+.summary {
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+/* A single post. */
+.page {
+  padding: 120px var(--page-gutter) var(--section-space);
+}
+
+.article {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 28px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--color-ink-muted);
+  transition: color var(--motion-duration-fast) var(--motion-ease);
+}
+
+.back:hover {
+  color: var(--color-accent-magenta);
+}
+
+.postTitle {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+
+/* Markdown output: elements come bare from lib/markdown.jsx, styled here. */
+.prose {
+  margin-top: 36px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--color-ink-soft);
+}
+
+.prose > * + * {
+  margin-top: 1.1em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin-top: 2em;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+.prose h2 {
+  font-size: 26px;
+}
+
+.prose h3 {
+  font-size: 21px;
+}
+
+.prose h4 {
+  font-size: 18px;
+}
+
+.prose a {
+  color: var(--color-accent-magenta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--color-accent-magenta);
+}
+
+.prose blockquote {
+  padding-left: 20px;
+  border-left: 3px solid var(--color-accent-magenta);
+  color: var(--color-ink-muted);
+}
+
+.prose blockquote > * + * {
+  margin-top: 0.8em;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-card-border);
+  margin: 2.2em 0;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--color-card-border);
+}
+
+.prose code {
+  padding: 0.1em 0.35em;
+  font-family: var(--font-code);
+  font-size: 0.95em;
+  background: var(--color-surface-code);
+  border: 1px solid var(--color-card-border);
+  border-radius: 4px;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 18px 20px;
+  background: var(--color-surface-code);
+  border: 1px solid var(--color-card-border);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.prose pre code {
+  padding: 0;
+  font-size: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  white-space: pre;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    padding-top: 90px;
+  }
+
+  .heading {
+    font-size: 34px;
+  }
+
+  .page {
+    padding-top: 70px;
+  }
+
+  .postTitle {
+    font-size: 30px;
+  }
+
+  .prose {
+    font-size: 17px;
+  }
+
+  .prose pre {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .back {
+    transition: none;
+  }
+}

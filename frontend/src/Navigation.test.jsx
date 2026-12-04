@@ -19,7 +19,13 @@ afterEach(() => vi.unstubAllGlobals())
 const header = () => screen.getByRole('banner')
 const footer = () => screen.getByRole('contentinfo')
 
-describe.each(['/', '/faq', '/privacy'])('Header on %s', path => {
+describe.each(['/', '/faq', '/privacy', '/blog'])('Header on %s', path => {
+  it('links to the blog next to FAQ', () => {
+    renderAt(path)
+
+    expect(within(header()).getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blog')
+  })
+
   it('links to About Us, Demo and Playground sections of the home page', () => {
     renderAt(path)
     const nav = within(header()).getByRole('navigation', { name: 'Main' })

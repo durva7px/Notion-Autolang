@@ -48,6 +48,8 @@
 
 .end {
   justify-self: end;
+  display: flex;
+  gap: 28px;
 }
 
 @media (max-width: 900px) {

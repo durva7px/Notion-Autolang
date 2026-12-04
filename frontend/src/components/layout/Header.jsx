@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Logo from '../ui/Logo.jsx'
-import { navLinks, faqLink } from '../../content/landing.js'
+import { navLinks, faqLink, blogLink } from '../../content/landing.js'
 import styles from './Header.module.css'
 
 const isScrolled = () => window.scrollY > 8
@@ -26,9 +26,13 @@ export default function Header() {
             </a>
           ))}
         </nav>
-        <a href={faqLink.href} className={`${styles.link} ${styles.end}`}>
-          {faqLink.label}
-        </a>
+        <div className={styles.end}>
+          {[blogLink, faqLink].map(link => (
+            <a key={link.label} href={link.href} className={styles.link}>
+              {link.label}
+            </a>
+          ))}
+        </div>
       </div>
     </header>
   )

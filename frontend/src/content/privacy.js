@@ -34,7 +34,7 @@ export const privacySections = [
     id: 'stored',
     title: 'What the backend keeps, and for how long',
     paragraphs: [
-      'Your sign-in session: the Notion access token and refresh token Notion issues when you connect, plus your workspace’s ID, name and icon. It is kept on the server for up to 7 days and deleted when you choose Disconnect. The token is never sent to your browser or the extension, which are recognised by a session cookie that scripts on web pages can’t read.',
+      'Your sign-in session: the Notion access token and refresh token Notion issues when you connect, plus your workspace’s ID, name and icon. It is kept on the server while you use AutoLang, stops working after 7 days without use and is then deleted automatically, and is deleted right away when you choose Disconnect. The token is never sent to your browser or the extension, which are recognised by a session cookie that scripts on web pages can’t read.',
       'For each code block AutoLang has processed: the block’s ID, a SHA-256 fingerprint of its code (which can’t be turned back into the code), the language it last saw, and whether you picked the language yourself. This is how AutoLang knows when a block changed and never overrides a language you chose. These records contain no code and no account details.',
       'Server error logs record error messages, never your code or access token, and are deleted automatically after 7 days.',
     ],

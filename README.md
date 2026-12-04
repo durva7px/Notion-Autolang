@@ -79,7 +79,7 @@ If you also have AutoLang from the Chrome Web Store, turn that copy off while yo
 
 Click the AutoLang icon, then **Connect Notion**. Choose the pages AutoLang may use and approve. The popup and the icon's badge show whether you're connected; a `!` on the icon means something needs you.
 
-The backend keeps sessions in memory for now, so **connect again after every backend restart**. The popup will show **Not connected**.
+You stay connected as long as you use AutoLang at least once every 7 days. Running locally, the backend keeps sessions in memory, so **connect again after every backend restart**: the popup will show **Not connected**. (The deployed backend keeps them in DynamoDB.)
 
 ### 7. Try it
 
@@ -111,6 +111,8 @@ What each test checks: [backend/tests.md](backend/tests.md).
 
 ## Known limitations
 
-- **Restarting the backend signs you out** and forgets which code blocks it has already seen.
+- **7 days without use signs you out.** Each request renews the 7 days, so this only happens after a week of not using AutoLang. Then click **Connect Notion** again.
+- **Running locally, restarting the backend signs you out** and forgets which code blocks it has already seen, because both are kept in memory. The deployed backend keeps them in DynamoDB.
 - **The confidence threshold** (`CONFIDENCE_THRESHOLD`, default 0.4) hasn't been tuned. Short snippets can be skipped.
-- **Local only.** The extension talks to `http://localhost:3000` (`extension/src/config.js`).
+- **The extension points at the deployed backend** (`API_URL` in `extension/src/config.js`). To use a local backend, change it as described in step 5.
+- **The AWS setup isn't in the repo as code.** The Lambda, API Gateway and DynamoDB tables were set up in the console.

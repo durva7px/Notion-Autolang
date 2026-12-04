@@ -7,7 +7,7 @@ npm test            # run once
 npm run test:watch  # re-run on save
 ```
 
-Stack: [vitest](https://vitest.dev) + [supertest](https://github.com/ladjs/supertest). 110 tests, 14 files. Frontend: 97 tests, 6 files ([see below](#frontend-frontendsrcapptestjsx)). Extension: 63 tests, 7 files ([see below](#extension-extensiontests)).
+Stack: [vitest](https://vitest.dev) + [supertest](https://github.com/ladjs/supertest). 118 tests, 15 files. Frontend: 97 tests, 6 files ([see below](#frontend-frontendsrcapptestjsx)). Extension: 63 tests, 7 files ([see below](#extension-extensiontests)).
 
 ## Seams under test
 
@@ -181,6 +181,17 @@ The store `lambda.js` uses (`services/dynamo-block-state-store.js`). Table: part
 | treats an expired session as logged out, even before DynamoDB's TTL deletes it | With the clock moved 8 days on, the still-stored session gives `connected: false`. |
 | stores an `expires` time in epoch seconds for DynamoDB's TTL to clean up | `expires` is about 7 days from now, in seconds. |
 | does not store anything for visitors who never sign in | `GET /health` writes nothing. |
+
+## `tests/session-expiry.test.js`: 7-day sign-in, renewed by use
+
+Each test runs twice: with the in-memory store (local) and the DynamoDB store (Lambda). Only `Date` is faked, so the clock can jump days ahead while HTTP works normally; supertest's cookie jar drops expired cookies like a browser does.
+
+| Test | Checks |
+|---|---|
+| keeps you signed in for as long as you keep using AutoLang | A request every 5 days for 15 days stays connected. |
+| signs you out after 7 days without using it | 7 days and a minute after signing in, with no requests, `/auth/status` says not connected. |
+| counts the 7 days from the last request, not from signing in | Connected 12 days after signing in (6 after the last request); signed out 7 days after that. |
+| sends the browser a renewed cookie that lasts 7 days from now | A request 3 days in gets a `Set-Cookie` expiring 7 days from that request (`rolling: true`). |
 
 ## `tests/lambda.test.js`: Lambda handler (`lambda.js`)
 

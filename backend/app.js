@@ -49,6 +49,9 @@ export function createApp({
       secret: config.sessionSecret,
       resave: false,
       saveUninitialized: false,
+      // Every request renews the 7 days, so only 7 days without use signs you out.
+      // (The store's touch() moves the server-side expiry on in step.)
+      rolling: true,
       cookie: {
         httpOnly: true,
         sameSite: "lax",

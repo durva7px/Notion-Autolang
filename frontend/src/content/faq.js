@@ -90,7 +90,7 @@ export const faqs = [
     group: 'privacy',
     question: 'Where is my Notion access token kept?',
     answer: [
-      'On AutoLang’s server, with your sign-in session. It is never sent to your browser or the extension. The extension is recognised by a session cookie instead, which scripts on web pages can’t read and which lasts up to 7 days.',
+      'On AutoLang’s server, with your sign-in session. It is never sent to your browser or the extension. The extension is recognised by a session cookie instead, which scripts on web pages can’t read and which expires after 7 days without use.',
     ],
   },
   {
